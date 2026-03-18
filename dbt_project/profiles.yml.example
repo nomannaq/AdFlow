@@ -1,0 +1,57 @@
+# =============================================================================
+# adflow — dbt Connection Profiles
+# =============================================================================
+# Copy this file to profiles.yml and fill in your own values:
+#
+#   cp profiles.yml.example profiles.yml
+#
+# profiles.yml is git-ignored. Never commit real credentials.
+# =============================================================================
+
+ad_analytics:
+  outputs:
+
+    # -------------------------------------------------------------------------
+    # dev — local development using your personal Google account (OAuth)
+    # -------------------------------------------------------------------------
+    dev:
+      type: bigquery
+      method: oauth              # Uses: gcloud auth application-default login
+      project: your-gcp-project-id
+      dataset: ad_analytics_staging
+      location: US
+      threads: 4
+      timeout_seconds: 300
+      priority: interactive
+
+    # -------------------------------------------------------------------------
+    # prod — production runs using a service account key
+    # Recommended for Airflow / CI. Store the key outside the repo.
+    # -------------------------------------------------------------------------
+    prod:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project-id
+      dataset: ad_analytics_staging
+      location: US
+      keyfile: /path/to/your/service_account_key.json   # absolute path, never commit the key
+      threads: 8
+      timeout_seconds: 600
+      priority: batch
+
+    # -------------------------------------------------------------------------
+    # oauth-prod — production runs using Application Default Credentials (ADC)
+    # Use this if you mount gcloud ADC into your Docker container instead of
+    # a service account key (see orchestration/docker-compose.yml).
+    # -------------------------------------------------------------------------
+    oauth-prod:
+      type: bigquery
+      method: oauth
+      project: your-gcp-project-id
+      dataset: ad_analytics_staging
+      location: US
+      threads: 8
+      timeout_seconds: 600
+      priority: batch
+
+  target: dev   # default profile — override with --target prod when needed

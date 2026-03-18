@@ -1,0 +1,156 @@
+# =============================================================================
+# adflow — Ad Performance Analytics Pipeline
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+*.egg-link
+.installed.cfg
+lib/
+lib64/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env_local
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+
+# mypy / type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# -----------------------------------------------------------------------------
+# Environment & Secrets — NEVER commit these
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# Google Cloud service account keys
+*.json
+!dbt_project/packages.json
+secrets/
+service_account*.json
+gcp_key*.json
+credentials*.json
+
+# -----------------------------------------------------------------------------
+# dbt
+# -----------------------------------------------------------------------------
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/.user.yml
+
+# dbt profiles (contains project IDs / credentials)
+dbt_project/profiles.yml
+
+# -----------------------------------------------------------------------------
+# Airflow
+# -----------------------------------------------------------------------------
+orchestration/logs/
+orchestration/plugins/
+orchestration/secrets/
+
+# Airflow standalone DB
+airflow.db
+airflow.cfg
+standalone_admin_password.txt
+webserver_config.py
+
+# -----------------------------------------------------------------------------
+# Data files — raw CSVs are generated, not version-controlled
+# -----------------------------------------------------------------------------
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/*.json
+
+# Keep the directory itself
+!data/raw/.gitkeep
+
+# -----------------------------------------------------------------------------
+# Docker
+# -----------------------------------------------------------------------------
+*.override.yml
+.docker/
+
+# -----------------------------------------------------------------------------
+# OS & editor artifacts
+# -----------------------------------------------------------------------------
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# JetBrains / PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Vim
+*.swp
+*.swo
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+
+# Emacs
+\#*\#
+.\#*
+
+# -----------------------------------------------------------------------------
+# Logs & temporary files
+# -----------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+results/

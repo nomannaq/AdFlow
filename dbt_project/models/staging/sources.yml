@@ -1,0 +1,234 @@
+version: 2
+
+sources:
+  - name: ad_data
+    description: Raw advertising campaign data from various platforms
+    database: ad-analytics-pipeline-2024
+    schema: ad_analytics_raw
+
+    tables:
+      - name: campaigns
+        description: Campaign-level configuration and metadata
+        columns:
+          - name: campaign_id
+            description: Unique identifier for each campaign
+            tests:
+              - unique
+              - not_null
+          - name: campaign_name
+            description: Human-readable campaign name
+            tests:
+              - not_null
+          - name: platform
+            description: Advertising platform (Meta, Google Ads, TikTok, etc.)
+            tests:
+              - not_null
+              - accepted_values:
+                  values:
+                    [
+                      "Meta",
+                      "Google Ads",
+                      "TikTok",
+                      "LinkedIn",
+                      "Twitter",
+                      "meta",
+                      "google ads",
+                      "tiktok",
+                      "linkedin",
+                      "twitter",
+                    ]
+          - name: industry
+            description: Industry vertical for the campaign
+            tests:
+              - not_null
+          - name: objective
+            description: Campaign marketing objective
+            tests:
+              - not_null
+          - name: status
+            description: Current campaign status
+            tests:
+              - not_null
+              - accepted_values:
+                  values:
+                    ["Active", "Paused", "Ended", "active", "paused", "ended"]
+          - name: daily_budget
+            description: Daily budget allocation in USD
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: created_date
+            description: Date when campaign was created
+            tests:
+              - not_null
+          - name: target_region
+            description: Geographic targeting region
+            tests:
+              - not_null
+
+      - name: adgroups
+        description: Ad group level targeting and bidding configuration
+        columns:
+          - name: adgroup_id
+            description: Unique identifier for each ad group
+            tests:
+              - unique
+              - not_null
+          - name: adgroup_name
+            description: Human-readable ad group name
+            tests:
+              - not_null
+          - name: campaign_id
+            description: Parent campaign identifier
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ad_data', 'campaigns')
+                  field: campaign_id
+          - name: audience_type
+            description: Type of audience targeting used
+            tests:
+              - not_null
+          - name: audience_size
+            description: Estimated audience size
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: "> 0"
+          - name: bid_strategy
+            description: Bidding strategy configuration
+            tests:
+              - not_null
+          - name: created_date
+            description: Date when ad group was created
+            tests:
+              - not_null
+
+      - name: ads
+        description: Individual ad creative information
+        columns:
+          - name: ad_id
+            description: Unique identifier for each ad
+            tests:
+              - unique
+              - not_null
+          - name: ad_name
+            description: Human-readable ad name
+            tests:
+              - not_null
+          - name: adgroup_id
+            description: Parent ad group identifier
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ad_data', 'adgroups')
+                  field: adgroup_id
+          - name: creative_format
+            description: Format/type of the creative asset
+            tests:
+              - not_null
+          - name: creative_type
+            description: Creative content categorization
+            tests:
+              - not_null
+          - name: headline
+            description: Primary headline text
+          - name: call_to_action
+            description: Call-to-action button text
+          - name: created_date
+            description: Date when ad was created
+            tests:
+              - not_null
+
+      - name: performance
+        description: Daily performance metrics by ad and device
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: { count: 1, period: day }
+          error_after: { count: 2, period: day }
+        columns:
+          - name: date
+            description: Performance date
+            tests:
+              - not_null
+          - name: ad_id
+            description: Ad identifier
+            tests:
+              - not_null
+              - relationships:
+                  to: source('ad_data', 'ads')
+                  field: ad_id
+          - name: device
+            description: Device type (Mobile, Desktop, Tablet)
+            tests:
+              - not_null
+              - accepted_values:
+                  values:
+                    [
+                      "Mobile",
+                      "Desktop",
+                      "Tablet",
+                      "mobile",
+                      "desktop",
+                      "tablet",
+                    ]
+          - name: impressions
+            description: Number of ad impressions
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: clicks
+            description: Number of ad clicks
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: conversions
+            description: Number of conversions/acquisitions
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: spend
+            description: Amount spent in USD
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: revenue
+            description: Revenue generated in USD
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: ctr
+            description: Click-through rate (%)
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+              - dbt_utils.expression_is_true:
+                  expression: "<= 100"
+          - name: cvr
+            description: Conversion rate (%)
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+              - dbt_utils.expression_is_true:
+                  expression: "<= 100"
+          - name: cpm
+            description: Cost per mille (cost per 1000 impressions)
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: cpa
+            description: Cost per acquisition
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+          - name: roas
+            description: Return on ad spend
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"

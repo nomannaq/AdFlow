@@ -1,0 +1,84 @@
+name: "ad_analytics"
+version: "1.0.0"
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: "ad_analytics"
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  ad_analytics:
+    staging:
+      +materialized: view
+      +tags: ["staging"]
+      +schema: ad_analytics_staging
+    intermediate:
+      +materialized: view
+      +tags: ["intermediate"]
+      +schema: ad_analytics_staging
+    marts:
+      +materialized: table
+      +tags: ["marts"]
+      +schema: ad_analytics_marts
+      core:
+        +materialized: table
+        +schema: ad_analytics_marts
+      reporting:
+        +materialized: table
+        +schema: ad_analytics_marts
+
+# Seeds configuration
+seeds:
+  ad_analytics:
+    +quote_columns: false
+
+# Snapshots configuration
+snapshots:
+  ad_analytics:
+    +target_schema: snapshots
+
+# Variables
+vars:
+  # The `start_date` variable will be accessible in all resources
+  start_date: "2024-01-01"
+  end_date: "2024-03-15"
+
+  # Attribution windows
+  view_through_window: 1
+  click_through_window: 28
+
+  # Business thresholds
+  min_spend_threshold: 10.00
+  min_impressions_threshold: 1000
+
+# Test configurations
+tests:
+  +store_failures: true
+  +schema: test_failures
+
+# Documentation
+docs-paths: ["docs"]
+
+# Macros
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order: ["dbt_utils"]
+
+# On-run-start and on-run-end hooks
+on-run-start:
+  - "{{ log('Starting dbt run for ad_analytics project', info=True) }}"
+
+on-run-end:
+  - "{{ log('Completed dbt run for ad_analytics project', info=True) }}"
